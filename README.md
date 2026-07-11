@@ -17,17 +17,37 @@ compiled with stock gcc.
 
 ## Quick start
 
-Toolchains live in `~/opt` (oss-cad-suite + xpack riscv-none-elf-gcc); paths
-are set in the Makefile.
+You need two toolchains:
+
+- [oss-cad-suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) —
+  yosys, nextpnr, iverilog, openFPGALoader (simulation + FPGA flow)
+- [xpack riscv-none-elf-gcc](https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases)
+  — the RISC-V compiler
+
+The Makefile expects both unpacked under `~/opt`. If yours live elsewhere,
+override the paths rather than editing files:
+
+```sh
+make sim OSS=/path/to/oss-cad-suite/bin RV=/path/to/riscv64-unknown-elf-
+```
 
 ```sh
 make sim                   # run sw/hello on the simulated CPU
 make sim PROG=blink        # any other program in sw/
 make sim PLUSARGS=+vcd     # also dump a waveform; view with `make waves`
+make test                  # run the official RISC-V instruction tests
 make disasm                # see the RISC-V assembly gcc generated
 make bit                   # synthesize the Tang Nano 9K bitstream
 make flash                 # load onto the board (SRAM, until power-off)
 make flash-perm            # write to on-board flash (persists)
+```
+
+`make test` needs the official RISC-V test suite, which is maintained upstream
+and not vendored here. Fetch it once:
+
+```sh
+git clone --depth 1 https://github.com/riscv-software-src/riscv-tests \
+    tests/riscv-tests
 ```
 
 ## Layout
@@ -47,7 +67,11 @@ tests/             RISC-V instruction test suite harness
 
 - [x] CPU core: full RV32I, traps on illegal/misaligned
 - [x] Runs compiled C in simulation (primes + printf demo)
+- [x] Official RISC-V instruction tests — 41/41 rv32ui passing
 - [x] Bitstream builds, timing met at 27 MHz
-- [ ] Official RISC-V instruction tests
-- [ ] Hardware bring-up (waiting on board)
+- [ ] Hardware bring-up on the real board
 - [ ] v2: RV32M multiply/divide, interrupts, UART bootloader, HDMI
+
+## License
+
+MIT — see [LICENSE](LICENSE).

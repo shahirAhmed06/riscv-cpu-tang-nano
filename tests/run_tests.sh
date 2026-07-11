@@ -1,19 +1,33 @@
 #!/bin/bash
 # run_tests.sh — build and run every official rv32ui instruction test on the
-# simulated CPU. Run from the repo root:  bash tests/run_tests.sh
+# simulated CPU. Run from the repo root:  bash tests/run_tests.sh  (or: make test)
 #
-# The suite comes from https://github.com/riscv-software-src/riscv-tests
-# (cloned into tests/riscv-tests, gitignored).
+# The suite is not vendored here. It comes from the official repo and is
+# cloned into tests/riscv-tests (gitignored); see the fetch hint below.
 #
 # Skipped: ma_data (tests misaligned-access *handling*; our v1 core traps on
 # misalignment instead, which the base spec permits).
+#
+# Toolchain paths default to ~/opt and can be overridden from the environment:
+#   OSS=/usr/bin RV=riscv64-unknown-elf- bash tests/run_tests.sh
 
 set -u
 cd "$(dirname "$0")/.."
 
-RV=$HOME/opt/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-
-OSS=$HOME/opt/oss-cad-suite/bin
+RV=${RV:-$HOME/opt/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-}
+OSS=${OSS:-$HOME/opt/oss-cad-suite/bin}
 SUITE=tests/riscv-tests/isa/rv32ui
+
+if [ ! -d "$SUITE" ]; then
+    echo "error: the RISC-V test suite is not present at tests/riscv-tests/"
+    echo
+    echo "It is maintained upstream and not vendored into this repo. Fetch it:"
+    echo
+    echo "  git clone --depth 1 https://github.com/riscv-software-src/riscv-tests \\"
+    echo "      tests/riscv-tests"
+    echo
+    exit 1
+fi
 
 mkdir -p build/tests
 

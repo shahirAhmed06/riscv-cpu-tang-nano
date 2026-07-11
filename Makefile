@@ -8,10 +8,14 @@
 #   make bit              synthesize + place&route the Tang Nano 9K bitstream
 #   make flash            load bitstream into FPGA SRAM (gone at power-off)
 #   make flash-perm       write bitstream to the board's flash (persists)
+#   make test             run the official RISC-V instruction tests
+#
+# Toolchains default to ~/opt (see README). Override if yours live elsewhere:
+#   make sim OSS=/usr/bin RV=riscv64-unknown-elf-
 # ============================================================================
 
-OSS := $(HOME)/opt/oss-cad-suite/bin
-RV  := $(HOME)/opt/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-
+OSS ?= $(HOME)/opt/oss-cad-suite/bin
+RV  ?= $(HOME)/opt/xpack-riscv-none-elf-gcc-15.2.0-1/bin/riscv-none-elf-
 
 RTL   := rtl/cpu.v rtl/uart.v rtl/soc.v
 PROG  ?= hello
@@ -44,6 +48,11 @@ sim: build/$(PROG).hex
 waves:
 	$(OSS)/gtkwave build/waves.vcd &
 
+# ---------------- instruction tests ----------------
+
+test:
+	OSS=$(OSS) RV=$(RV) bash tests/run_tests.sh
+
 # ---------------- FPGA bitstream (Tang Nano 9K) ----------------
 
 BOARD_TOP := boards/tangnano9k/top.v
@@ -73,4 +82,4 @@ flash-perm: build/top.fs
 clean:
 	rm -rf build
 
-.PHONY: sim waves disasm bit flash flash-perm clean
+.PHONY: sim waves disasm test bit flash flash-perm clean
